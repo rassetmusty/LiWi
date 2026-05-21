@@ -1,0 +1,204 @@
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>LiWi: Layering in the Wild</title>
+        <link rel="stylesheet" href="fonts/avenir-next/stylesheet.css">
+        <link rel="stylesheet" href="fonts/segoe-print/stylesheet.css">
+        <link rel="stylesheet" href="icons/style.css">
+        <link rel="stylesheet" href="css/window.css">
+        <link rel="stylesheet" href="css/carousel.css">
+        <link rel="stylesheet" href="css/selection_panel.css">
+        <link rel="stylesheet" href="css/main.css">
+        <script src="js/window.js"></script>
+        <script src="js/carousel.js"></script>
+        <script src="js/results.js"></script>
+        <script src="js/main.js"></script>
+    </head>
+    <body>
+        <aside id="toc" class="x-gradient-block">
+            <div class="toc-title">Contents</div>
+            <a href="#title">Overview</a>
+            <a href="#abstract">Abstract</a>
+            <a href="#add">ADD Pipeline</a>
+            <a href="#liwi-100k">LiWi-100K</a>
+            <a href="#shadow-guided">Shadow-Guided</a>
+            <a href="#boundary-refinement">Boundary Refinement</a>
+            <a href="#quantitative-results">Quantitative Results</a>
+            <a href="#qualitative-results">Qualitative Results</a>
+            <a href="#citation">Citation</a>
+        </aside>
+        <div id="main">
+            <div id="title" class="x-gradient-font">
+                <span style="font-size: 43px;">LiWi: Layering in the Wild</span>
+            </div>
+            <div id="authors">
+                <div>Yu He<sup>1*</sup></div>
+                <div>Fang Li<sup>1*</sup></div>
+                <div>Haoyang Tong<sup>1,2</sup></div>
+                <div>Lichen Ma<sup>1</sup></div>
+                <div>Xinyuan Shan<sup>1</sup></div>
+                <div>Jingling Fu<sup>1</sup></div>
+                <div>Dong Chen<sup>1</sup></div>
+                <div>Luohang Liu<sup>1</sup></div>
+                <div>Junshi Huang<sup>1†</sup></div>
+                <div>Yan Li<sup>1</sup></div>
+            </div>
+            <div id="institution">
+                <div><sup>1</sup>JD.com</div>
+                <div><sup>2</sup>MAIS &amp; NLPR, CASIA</div>
+            </div>
+            <div id="author-note">
+                <span>*Equal contribution, &dagger;Corresponding author</span>
+            </div>
+            <div id="links">
+                <div><a id="paper" href="https://arxiv.org/abs/2605.14552">Paper</a></div>
+                <div><a id="code" href="https://arxiv.org/abs/2605.14552">Code</a></div>
+            </div>
+            <div style="width: 100%;"><center><img src="assets/liwi_comparsion_img.png" style="width: 86%;"></center></div>
+            <div class="x-center-text" style="font-size: 16px; color: #4f4f4f; margin-top: 8px;">
+                <b>Figure 1:</b> Comparison overview of layered decomposition results on in-the-wild images.
+            </div>
+            <div class="x-center-text" style="font-size: 20px; font-weight: 500; color: #3f3f3f;">
+                <b>TL;DR:</b> LiWi tackles <i><b>in-the-wild image layering</b></i> with an
+                <i><b>Agent-driven Data Decomposition</b></i> pipeline for scalable supervision,
+                a <i><b>shadow-guided learning objective</b></i> for photometric effects,
+                and a <i><b>degradation-restoration objective</b></i> for cleaner boundaries.
+            </div>
+
+            <div id="abstract" class="x-gradient-block">
+                Recent advances in generative models have empowered impressive layered image generation, yet their success is largely confined to graphic design domains.
+                The layering of in-the-wild images remains an underexplored problem, limiting fine-grained editing and applications of images in real-world scenarios.
+                Specifically, challenges remain in scalable layered data and the modeling of object interaction in natural images, such as illumination effects and structural boundary.
+                To address these bottlenecks, we propose a novel framework for high-fidelity natural image decomposition.
+                First, we introduce an <i>Agent-driven Data Decomposition</i> (ADD) pipeline that orchestrates agents and tools to synthesize layered data without manual intervention.
+                Utilizing this pipeline, we construct a large-scale dataset, named <b>LiWi-100k</b>, with over 100,000 high-quality layered in-the-wild images.
+                Second, we present a novel framework that jointly improves photometric fidelity and alpha boundary accuracy.
+                Specifically, shadow-guided learning explicitly models the illumination effects, and the degradation-restoration objective provides boundary-correction supervision by recovering clean foreground image from degraded one.
+                Extensive experiments demonstrate that our framework achieves state-of-the-art performance in natural image decomposition, outperforming existing models in RGB L1 and Alpha IoU metrics.
+            </div>
+
+            <div id="add" class="x-section-title"><div class="x-gradient-font">Agent-driven Data Decomposition</div></div>
+            <div style="width: 100%;"><center><img src="assets/liwi_data_pipeline.png" style="width: 100%;"></center></div>
+            <div class="x-center-text" style="font-size: 16px; color: #4f4f4f; margin-top: 8px;">
+                <b>Figure 2:</b> Overview of the Agent-driven Data Decomposition pipeline.
+            </div>
+            <p>
+                As shown in <b>Figure 2</b>, the ADD pipeline leverages agents and specialized tools to automatically decompose in-the-wild images.
+                Background and foreground layers are curated separately and later recombined by the Layered Image Curator, where consistency checks ensure the quality of the final layered compositions.
+            </p>
+            <p>
+                Learning in-the-wild image layering requires supervision that is rarely available in real photographs.
+                Unlike PSD-style assets with explicitly authored layers, natural images entangle foreground appearance, occlusion, cast shadows, reflections, and illumination changes into a flattened RGB observation.
+                To address this bottleneck, LiWi introduces a multi-agent system that automatically synthesizes high-quality layered samples from in-the-wild images.
+            </p>
+
+            <div id="liwi-100k" class="x-section-title"><div class="x-gradient-font">LiWi-100K</div></div>
+            <div style="width: 100%;"><center><img src="assets/liwi_data_distribution.png" style="width: 82%;"></center></div>
+            <div class="x-center-text" style="font-size: 16px; color: #4f4f4f; margin-top: 8px;">
+                <b>Figure 3:</b> Distribution summary of the LiWi-100k dataset.
+            </div>
+            <p>
+                <b>Figure 3</b> summarizes the composition of LiWi-100k across diverse natural scenes and structural layouts.
+                This distribution supports training and evaluation for layer decomposition beyond graphic design templates.
+            </p>
+
+            <div id="shadow-guided" class="x-section-title"><div class="x-gradient-font">Shadow-Guided Learning</div></div>
+            <div style="width: 100%;"><center><img src="assets/liwi_shadow_img.png" style="width: 92%;"></center></div>
+            <div class="x-center-text" style="font-size: 16px; color: #4f4f4f; margin-top: 8px;">
+                <b>Figure 4:</b> Shadow-guided learning models photometric footprints induced by foreground objects.
+            </div>
+            <p>
+                As illustrated in <b>Figure 4</b>, real-world photographs contain cast shadows, illumination variations, and contact darkening that are difficult to assign to ordinary foreground or background layers.
+                LiWi introduces an explicit shadow layer to represent these foreground-induced photometric footprints, which helps the model separate illumination effects from semantic layers and improves color consistency in decomposition.
+            </p>
+
+            <div id="boundary-refinement" class="x-section-title"><div class="x-gradient-font">Degraded Boundary Refinement</div></div>
+            <div style="width: 100%;"><center><img src="assets/Illustration_of_the_restora.jpg" style="width: 35%;"></center></div>
+            <div class="x-center-text" style="font-size: 16px; color: #4f4f4f; margin-top: 8px;">
+                <b>Figure 5:</b> Illustration of the degradation-restoration process for boundary refinement.
+            </div>
+            <p>
+                <b>Figure 5</b> shows the degraded boundary refinement process.
+                Natural image layers often suffer from boundary erosion, dilation, or blur around thin structures and object edges.
+                LiWi addresses this with a degradation-restoration objective: the model is trained to recover clean foregrounds from deliberately degraded boundary observations, providing extra supervision for sharper alpha boundaries and more accurate foreground reconstruction.
+            </p>
+
+            <div id="quantitative-results" class="x-section-title"><div class="x-gradient-font">Quantitative Results </div></div>
+            <div style="width: 100%;"><center><img src="assets/liwi_LiWi_table.png" style="width: 82%;"></center></div>
+            <div class="x-center-text" style="font-size: 16px; color: #4f4f4f; margin-top: 8px;">
+                <b>Table 1:</b> Quantitative results on the LiWi-100k test set.
+            </div>
+            <p>
+                <b>Table 1</b> reports the quantitative results on LiWi-100k.
+                The original Qwen-Image-Layered model shows a clear domain gap when transferred from graphic designs to in-the-wild images.
+                Fine-tuning on LiWi data already improves both RGB reconstruction and alpha estimation, while the full LiWi framework further reduces RGB L1 and improves Alpha soft IoU across all edit settings.
+            </p>
+
+            <div style="width: 100%;"><center><img src="assets/liwi_Crello_table.png" style="width: 94%;"></center></div>
+            <div class="x-center-text" style="font-size: 16px; color: #4f4f4f; margin-top: 8px;">
+                <b>Table 2:</b> Quantitative results on the Crello benchmark.
+            </div>
+            <p>
+                <b>Table 2</b> shows that LiWi also outperforms prior methods on the Crello benchmark.
+                Although Crello contains raster graphic designs rather than natural photographs, LiWi retains strong performance and improves both RGB L1 and Alpha soft IoU, showing that the method generalizes beyond the in-the-wild setting.
+            </p>
+
+            <div style="width: 100%;"><center><img src="assets/liwi_zero_shot_table.png" style="width: 90%;"></center></div>
+            <div class="x-center-text" style="font-size: 16px; color: #4f4f4f; margin-top: 8px;">
+                <b>Table 3:</b> Zero-shot foreground segmentation results on an external benchmark.
+            </div>
+            <p>
+                <b>Table 3</b> highlights that LiWi's alpha quality transfers to an external benchmark.
+                Even without dedicated segmentation training on DIS-5K, the model remains competitive on fine boundary metrics, consistent with the role of the degradation-restoration objective.
+            </p>
+
+            <div id="qualitative-results" class="x-section-title"><div class="x-gradient-font">Qualitative Results </div></div>
+            <div style="width: 100%;"><center><img src="assets/liwi_results_test_set.png" style="width: 92%;"></center></div>
+            <div class="x-center-text" style="font-size: 16px; color: #4f4f4f; margin-top: 8px;">
+                <b>Figure 6:</b> Results of the LiWi framework on the test set.
+            </div>
+            <p>
+                <b>Figure 6</b> summarizes the visual results of the LiWi framework on the test set.
+                LiWi consistently produces cleaner decompositions for in-the-wild scenes, better preserving foreground completeness while removing residual shadows and other photometric artifacts from the background.
+            </p>
+
+            <div style="width: 100%;"><center><img src="assets/liwi_vis_dataset_2_3.png" style="width: 92%;"></center></div>
+            <div class="x-center-text" style="font-size: 16px; color: #4f4f4f; margin-top: 8px;">
+                <b>Figure 7:</b> Visualization of LiWi layered samples with two and three layers.
+            </div>
+            <p>
+                <b>Figure 7</b> highlights layered samples from the LiWi dataset with two- and three-layer compositions.
+                It illustrates the diversity of foreground-background arrangements supported by the proposed data construction pipeline.
+            </p>
+
+            <div style="width: 100%;"><center><img src="assets/liwi_vis_dataset_multi.png" style="width: 92%;"></center></div>
+            <div class="x-center-text" style="font-size: 16px; color: #4f4f4f; margin-top: 8px;">
+                <b>Figure 8:</b> Visualization of LiWi-100k across multiple scenes and layouts.
+            </div>
+            <p>
+                <b>Figure 8</b> presents a broader view of LiWi-100k across multiple scene types and object layouts.
+                It reflects the coverage of the proposed dataset in terms of natural appearance, structural complexity, and layered composition diversity.
+            </p>
+
+            <div id="citation" class="x-section-title"><div class="x-gradient-font">Citation</div></div>
+            <p style="text-align: left;">
+                If you find our work interesting, please consider citing our paper:
+            </p>
+            <pre class="bibtex x-gradient-block">@misc{he2026liwi,
+    title         = {LiWi: Layering in the Wild},
+    author        = {He, Yu and Li, Fang and Tong, Haoyang and Ma, Lichen and Shan, Xinyuan and Fu, Jingling and Chen, Dong and Liu, Luohang and Huang, Junshi and Li, Yan},
+    year          = {2026},
+    eprint        = {2605.14552},
+    archivePrefix = {arXiv},
+    primaryClass  = {cs.CV},
+    doi           = {10.48550/arXiv.2605.14552},
+    url           = {https://arxiv.org/abs/2605.14552}
+}</pre>
+
+        </div>
+        <div id="bottombar">
+            <div>Model Access: <a href="https://docs.google.com/forms/d/e/1FAIpQLScXqJ7CQy3863nXaFNk-ggPtZsveu4hA7bybpCS5m1Jk_Z8rg/viewform?usp=dialog" target="_blank" rel="noopener noreferrer">Open the access form</a></div>
+        </div>
+    </body>
+</html>
